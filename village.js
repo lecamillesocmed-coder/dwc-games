@@ -1,6 +1,9 @@
-/* VERSION: Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) */
+/* VERSION: Little Pawsworth v2.1 - 25 Dec 2026 00:42 (Kuala Lumpur, UTC+8) */
 (function () {
-  var VERSION = 'Little Pawsworth v2.0';
+  var VERSION = 'Little Pawsworth v2.1';
+  /* Coin shop: paste the Shopify product address here to switch the shop on. Coins arrive in the player's account automatically (see README). */
+  var COIN_SHOP_URL = '';
+  var COIN_PACKS = [{ coins: 500, price: '&pound;1' }, { coins: 1500, price: '&pound;3' }, { coins: 4000, price: '&pound;6' }];
   var SHOP_URL = 'https://dwcmagazine.com/products/wet-food-for-sir-fluffington-iii';
   var SAVE_KEY = 'sfv_little_pawsworth_v1', FED_KEY = 'sfg_royal_food_taster';
   var MIN = 60000, MAXA = 32, PAID_GAMES = 3;
@@ -34,7 +37,7 @@
     { id: 'patch1', kind: 'crop', crop: 'catnip', name: 'Catnip Patch', lvl: 1 },
     { id: 'patch2', kind: 'crop', crop: 'catnip', name: 'Catnip Patch', lvl: 1 },
     { id: 'workshop', kind: 'maker', art: 'workshop', name: 'The Workshop', lvl: 1, recipe: { out: 'mouse', need: { catnip: 3 }, mins: 3 } },
-    { id: 'green', kind: 'green', name: 'The Village Green', lvl: 1 },
+    { id: 'green', kind: 'green', name: 'Lorraine&rsquo;s Garden', lvl: 1 },
     { id: 'pond1', kind: 'crop', crop: 'fish', name: 'Fish Pond', lvl: 2 },
     { id: 'deli', kind: 'maker', art: 'deli', name: 'The Deli', lvl: 2, recipe: { out: 'tuna', need: { fish: 2 }, mins: 4 } },
     { id: 'grass1', kind: 'crop', crop: 'grass', name: 'Cat Grass Patch', lvl: 3 },
@@ -277,31 +280,22 @@
       onClose: closeCards
     });
   }
-  function matchReward(won, movesLeft, goals) {
-    if (S.matchDay !== today()) { S.matchDay = today(); S.matchPaid = 0; }
-    if (S.matchPaid >= PAID_GAMES) { save(); return { text: won ? 'Well matched. That was your last prize game today, so this one was for fun.' : 'Out of moves. No prize today, but he enjoyed watching.' }; }
-    S.matchPaid++;
-    var text;
-    if (won) {
-      var c = 20 + movesLeft * 2, got = [];
-      S.coins += c; calm(2);
-      for (var k in goals) if (ITEMS[k]) { S.inv[k] = (S.inv[k] || 0) + 2; got.push('2 ' + ITEMS[k].name); }
-      text = 'You earned ' + c + ' coins' + (got.length ? ' and ' + got.join(' and ') + ' for the larder' : '') + '. He is a little calmer.';
-    } else {
-      S.coins += 5;
-      text = 'Out of moves. You still earned 5 coins for trying.';
-    }
-    save();
-    return { text: text };
-  }
   function openMatch() {
-    showModal('match', 'The Village Green');
-    SFVMatch.mount(document.getElementById('sfv-match'), { icon: I, onEnd: matchReward, onClose: closeCards });
+    showModal('match', 'Lorraine&rsquo;s Garden');
+    S.garden = S.garden || {};
+    SFVMerge.mount(document.getElementById('sfv-match'), {
+      state: S.garden, icon: I, save: save,
+      addCoins: function (c) { S.coins += c; },
+      spendCoins: function (c) { if (S.coins < c) return false; S.coins -= c; return true; },
+      toLarder: function (k, n) { S.inv[k] = (S.inv[k] || 0) + n; },
+      reward: function (coins, xp, name) { S.coins += coins; addXp(xp); calm(2); return 'He accepted the ' + name + '. +' + coins + ' coins, +' + xp + ' experience.' + levelMsg; }
+    });
   }
   function closeCards() {
     cardsOpen = false;
     document.getElementById('sfv-modal').style.display = 'none';
     document.body.style.overflow = '';
+    if (levelMsg) { toast(levelMsg.trim()); levelMsg = ''; }
     save();
     render();
   }
@@ -404,9 +398,7 @@
       var left = PAID_GAMES - S.cardPaid;
       body = '<p class="sfv-small">' + (left > 0 ? left + ' paid game' + (left === 1 ? '' : 's') + ' left today' : 'No more coins today, play for fun') + '</p>' + btn('cards', 'x', 'Play the card game');
     } else if (p.kind === 'green') {
-      if (S.matchDay !== today()) { S.matchDay = today(); S.matchPaid = 0; }
-      var ml = PAID_GAMES - S.matchPaid;
-      body = '<p class="sfv-small">Match three or more. ' + (ml > 0 ? ml + ' prize game' + (ml === 1 ? '' : 's') + ' left today' : 'No more prizes today, play for fun') + '</p>' + btn('match', 'x', 'Play Match the Village');
+      body = '<p class="sfv-small">Join two matching items to make a better one, and send the best to the larder.</p>' + btn('match', 'x', 'Open the garden');
     } else if (p.kind === 'wall') {
       body = '<p class="sfv-small">Dmitri, Tigerlily and Dame Winifred sit here and send orders that pay extra.</p>';
     } else if (p.kind === 'third') {
@@ -487,6 +479,16 @@
     if (target) h += '<button type="button" class="sfv-link" data-v="show" data-id="' + (target === 'order' ? 'orders' : 't-' + target) + '">Show me</button>';
     return h + '</div>';
   }
+  function coinShop() {
+    if (!COIN_SHOP_URL) return '';
+    var signed = window.SFV_CLOUD && SFV_CLOUD.user;
+    var h = '<div class="sfv-shop" id="sfv-shop"><div class="sfv-shophead">' + I('crown', 44) + '<div><span class="sfv-eyebrow">The coin shop</span><h2 class="sfv-h2">Top up your coins</h2></div></div><div class="sfv-packs">';
+    COIN_PACKS.forEach(function (p, k) { h += '<div class="sfv-pack' + (k === 1 ? ' sfv-best' : '') + '">' + (k === 1 ? '<span class="sfv-tagline">Most popular</span>' : '') + '<span class="sfv-pcoins">' + p.coins.toLocaleString('en-GB') + '</span><span class="sfv-slabel">coins</span><span class="sfv-pprice">' + p.price + '</span></div>'; });
+    h += '</div>';
+    if (signed) h += '<p class="sfv-small">Coins go straight into your account. At checkout, use the same email you signed in with: <strong>' + (SFV_CLOUD.user.email || '') + '</strong>.</p><a class="sfv-btn sfv-shopbtn" href="' + COIN_SHOP_URL + '">Buy coins</a>';
+    else h += '<p class="sfv-small">Sign in first, so your coins know where to go. Then buy with the same email.</p><button type="button" class="sfv-btn" data-v="show" data-id="account">Sign in to buy coins</button>';
+    return h + '</div>';
+  }
   function teaser() {
     if (S.level >= 5) return '';
     var nl = S.level + 1, names = PLOTS.filter(function (p) { return p.lvl === nl; }).map(function (p) { return p.name; });
@@ -516,6 +518,7 @@
     h += '<div id="sfv-orders"><h2 class="sfv-h2">The Chart on the Fridge</h2><p class="sfv-sub">His orders. Fill them for coins and experience, and to calm him down.</p>';
     h += '<div class="sfv-inv"><span class="sfv-eyebrow">In your larder</span><div class="sfv-chips">' + ITEM_ORDER.filter(function (k) { return unlocked(k) || (S.inv[k] || 0) > 0; }).map(function (k) { return '<span class="sfv-chip">' + I(k, 24) + ITEMS[k].name + ' <strong>' + (S.inv[k] || 0) + '</strong></span>'; }).join('') + '</div></div>';
     h += '<div class="sfv-orders">' + S.orders.map(orderCard).join('') + '</div></div>';
+    h += coinShop();
     if (toastMsg) h += '<div class="sfv-toast" role="status">' + toastMsg + '</div>';
     app.innerHTML = h;
   }
@@ -584,7 +587,18 @@
   if (window.SFV_CLOUD && SFV_CLOUD.enabled) {
     SFV_CLOUD.bind({
       get: function () { return S; },
-      replace: function (s) { S = s; normalise(); while (S.orders.length < slots()) S.orders.push(newOrder()); save(); renderFeed(); render(); }
+      replace: function (s) { S = s; normalise(); while (S.orders.length < slots()) S.orders.push(newOrder()); save(); renderFeed(); render(); },
+      refresh: function () { if (!cardsOpen) render(); },
+      credit: function (id, c) {
+        S.claimed = S.claimed || [];
+        if (S.claimed.indexOf(id) !== -1 || !c) return;
+        S.claimed.push(id);
+        var bits = [];
+        if (c.coins) { S.coins += c.coins; bits.push(c.coins.toLocaleString('en-GB') + ' coins'); }
+        if (c.fed) { fed = true; S.fed = true; justFed = true; try { window.localStorage.setItem(FED_KEY, '1'); } catch (e) {} normalise(); renderFeed(); bits.push('the Royal Food Taster badge'); }
+        if (bits.length) toast('Thank you. ' + bits.join(' and ') + ' added to your village.');
+        save(); if (!cardsOpen) render();
+      }
     });
   }
 })();

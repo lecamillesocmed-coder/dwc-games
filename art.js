@@ -1,4 +1,4 @@
-/* VERSION: Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) */
+/* VERSION: Little Pawsworth v2.1 - 25 Dec 2026 00:42 (Kuala Lumpur, UTC+8) */
 var SFVArt = (function () {
   var uid = 0;
   var THEME = {
@@ -24,10 +24,15 @@ var SFVArt = (function () {
       '<radialGradient id="' + id + 'b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="' + (dark ? '0.18' : '0.7') + '"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>' +
       '<rect width="160" height="110" fill="url(#' + id + 'g)"/>' +
       '<circle cx="124" cy="26" r="30" fill="url(#' + id + 'b)"/>' + dots +
+      (dark ? '' : '<g class="sfa-drift"><path d="M18 30 Q18 22 27 23 Q30 15 39 18 Q47 15 49 23 Q56 24 55 30 Z" fill="#ffffff" opacity="0.85"/><path d="M18 30 Q30 26 38 29 Q46 26 55 30 Z" fill="' + c[0] + '" opacity="0.7"/></g>' +
+        '<g class="sfa-fly"><path d="M100 22 q3 -3 6 0 q3 -3 6 0" stroke="' + INK + '" stroke-width="0.9" fill="none" stroke-linecap="round"/><path d="M114 30 q2 -2 4 0 q2 -2 4 0" stroke="' + INK + '" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>' +
+        '<path d="M0 78 Q22 64 46 72 Q70 60 96 70 Q124 60 160 70 V90 H0 Z" fill="' + c[0] + '" opacity="0.55"/>') +
       '<path d="M0 86 Q40 74 80 82 T160 78 V110 H0 Z" fill="' + (dark ? '#4a1d42' : '#cfe3c0') + '"/>' +
       '<path d="M0 94 Q50 86 100 92 T160 90 V110 H0 Z" fill="' + (dark ? '#3a1434' : '#b7d6a3') + '"/>' +
       inner + '</svg>';
   }
+  var INK = '#4a3528';
+  function ink(d, w) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-opacity="0.85" stroke-width="' + (w || 1) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
   function shadow(cx, cy, rx) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="4" fill="#000000" opacity="0.10"/>'; }
   function house(x, y, w, h, wall, roof, door, opts) {
     opts = opts || {};
@@ -36,6 +41,9 @@ var SFVArt = (function () {
     s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="4" fill="#000000" opacity="0.06"/>';
     s += '<path d="M' + (x - 6) + ' ' + (y + 2) + ' L' + (x + w / 2) + ' ' + (y - h * 0.62) + ' L' + (x + w + 6) + ' ' + (y + 2) + ' Z" fill="' + roof + '"/>';
     s += '<path d="M' + (x - 6) + ' ' + (y + 2) + ' L' + (x + w / 2) + ' ' + (y - h * 0.62) + '" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>';
+    s += '<rect x="' + (x + w * 0.7) + '" y="' + y + '" width="' + (w * 0.3) + '" height="' + h + '" fill="#000000" opacity="0.07"/>';
+    s += '<path d="M' + (x + w / 2) + ' ' + (y - h * 0.62) + ' L' + (x + w + 6) + ' ' + (y + 2) + ' L' + (x + w / 2) + ' ' + (y + 2) + ' Z" fill="#000000" opacity="0.12"/>';
+    for (var rl = 1; rl < 4; rl++) { var ry = y + 2 - (h * 0.62) * rl / 4, rx = (w / 2 + 6) * (1 - rl / 4); s += '<path d="M' + (x + w / 2 - rx) + ' ' + ry + ' H' + (x + w / 2 + rx) + '" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.8"/>'; }
     var dw = Math.max(9, w * 0.2);
     s += '<rect x="' + (x + w / 2 - dw / 2) + '" y="' + (y + h - h * 0.55) + '" width="' + dw + '" height="' + (h * 0.55) + '" rx="' + (dw / 2) + '" ry="' + (dw / 2) + '" fill="' + door + '"/>';
     s += '<circle cx="' + (x + w / 2 + dw / 4) + '" cy="' + (y + h - h * 0.28) + '" r="0.9" fill="#f3d79c"/>';
@@ -45,12 +53,19 @@ var SFVArt = (function () {
       s += '<line x1="' + (wx + 5.5) + '" y1="' + (y + h * 0.28) + '" x2="' + (wx + 5.5) + '" y2="' + (y + h * 0.28 + 10) + '" stroke="#ffffff" stroke-width="1"/>';
       if (opts.boxes) s += '<rect x="' + (wx - 1) + '" y="' + (y + h * 0.28 + 10) + '" width="13" height="3" fill="#7a9b5c"/><circle cx="' + (wx + 2) + '" cy="' + (y + h * 0.28 + 9.5) + '" r="1.6" fill="#f08aa0"/><circle cx="' + (wx + 6) + '" cy="' + (y + h * 0.28 + 9) + '" r="1.6" fill="#f4b860"/><circle cx="' + (wx + 10) + '" cy="' + (y + h * 0.28 + 9.5) + '" r="1.6" fill="#c9a3bf"/>';
     });
+    s += ink('M' + x + ' ' + (y + 2) + ' V' + (y + h) + ' H' + (x + w) + ' V' + (y + 2));
+    s += ink('M' + (x - 6) + ' ' + (y + 2) + ' L' + (x + w / 2) + ' ' + (y - h * 0.62) + ' L' + (x + w + 6) + ' ' + (y + 2) + ' Z');
+    s += ink('M' + (x + w / 2 - dw / 2) + ' ' + (y + h) + ' V' + (y + h - h * 0.55 + dw / 2) + ' A' + (dw / 2) + ' ' + (dw / 2) + ' 0 0 1 ' + (x + w / 2 + dw / 2) + ' ' + (y + h - h * 0.55 + dw / 2) + ' V' + (y + h), 0.9);
+    [x + w * 0.12, x + w * 0.88 - 11].forEach(function (wx) { s += ink('M' + wx + ' ' + (y + h * 0.28) + ' h11 v10 h-11 Z', 0.8); });
     return s;
   }
   function smoke(x, y) {
     return '<g class="sfa-smoke"><circle cx="' + x + '" cy="' + y + '" r="3" fill="#ffffff" opacity="0.8"/><circle cx="' + (x + 4) + '" cy="' + (y - 7) + '" r="4" fill="#ffffff" opacity="0.6"/><circle cx="' + (x + 1) + '" cy="' + (y - 15) + '" r="5" fill="#ffffff" opacity="0.4"/></g>';
   }
-  function bush(x, y, r, col) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (col || '#7da363') + '"/><circle cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + r * 0.4 + '" fill="#ffffff" opacity="0.18"/>'; }
+  function bush(x, y, r, col) {
+    return '<g class="sfa-rustle" style="transform-origin:' + x + 'px ' + (y + r) + 'px"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (col || '#7da363') + '"/><path d="M' + x + ' ' + (y - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r) + ' Z" fill="#000000" opacity="0.1"/><circle cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + r * 0.4 + '" fill="#ffffff" opacity="0.18"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + INK + '" stroke-opacity="0.7" stroke-width="0.8"/><path d="M' + (x - r * 0.4) + ' ' + (y + r * 0.1) + ' q' + (r * 0.3) + ' ' + (-r * 0.3) + ' ' + (r * 0.6) + ' 0" stroke="' + INK + '" stroke-opacity="0.5" stroke-width="0.7" fill="none"/></g>';
+  }
 
   function patch(kind, state) {
     var leaf = kind === 'catnip' ? '#5f9450' : '#86b24a', leaf2 = kind === 'catnip' ? '#7fb06c' : '#a6cc63';
@@ -64,7 +79,9 @@ var SFVArt = (function () {
         else s += '<g class="sfa-sway" style="animation-delay:' + (i * 0.2) + 's;transform-origin:' + x + 'px ' + y + 'px"><path d="M' + (x - 5) + ' ' + y + ' q-2 -18 -6 -26 M' + x + ' ' + y + ' q0 -20 1 -30 M' + (x + 5) + ' ' + y + ' q3 -16 7 -24" stroke="' + leaf + '" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M' + (x + 2) + ' ' + y + ' q-1 -14 -3 -20" stroke="' + leaf2 + '" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>';
       }
     }
-    s += '<rect x="122" y="52" width="3" height="20" fill="#8a6a4f"/><rect x="112" y="48" width="24" height="10" rx="2" fill="#ffffff"/><text x="124" y="55.5" text-anchor="middle" font-size="5.4" font-family="DM Sans, sans-serif" font-weight="700" fill="#4f7a5c">' + (kind === 'catnip' ? 'CATNIP' : 'GRASS') + '</text>';
+    s += ink('M30 70 H130 Q138 70 138 78 V88 Q138 96 130 96 H30 Q22 96 22 88 V78 Q22 70 30 70 Z');
+    if (state === 'ready') s += '<g class="sfa-flutter"><path d="M70 40 q-6 -6 -8 0 q2 6 8 0 z M70 40 q6 -6 8 0 q-2 6 -8 0 z" fill="#f4a7c0" stroke="' + INK + '" stroke-width="0.6"/></g>';
+    s += '<rect x="122" y="52" width="3" height="20" fill="#8a6a4f"/><rect x="112" y="48" width="24" height="10" rx="2" fill="#ffffff" stroke="' + INK + '" stroke-opacity="0.6" stroke-width="0.7"/><text x="124" y="55.5" text-anchor="middle" font-size="5.4" font-family="DM Sans, sans-serif" font-weight="700" fill="#4f7a5c">' + (kind === 'catnip' ? 'CATNIP' : 'GRASS') + '</text>';
     return s;
   }
   function pond(state) {
@@ -72,6 +89,7 @@ var SFVArt = (function () {
       '<ellipse class="sfa-ripple" cx="64" cy="82" rx="10" ry="3" fill="none" stroke="#ffffff" stroke-width="1.2"/><ellipse class="sfa-ripple" style="animation-delay:1s" cx="98" cy="85" rx="8" ry="2.4" fill="none" stroke="#ffffff" stroke-width="1.2"/>' +
       '<ellipse cx="36" cy="76" rx="8" ry="3.4" fill="#6f9a5b"/><circle cx="38" cy="74" r="2" fill="#f4a7c0"/><ellipse cx="120" cy="88" rx="9" ry="3.6" fill="#6f9a5b"/>' +
       '<path d="M132 82 V58" stroke="#6f9a5b" stroke-width="2"/><ellipse cx="132" cy="56" rx="2.4" ry="6" fill="#8a5a3b"/><path d="M138 84 V64" stroke="#6f9a5b" stroke-width="2"/><ellipse cx="138" cy="62" rx="2.2" ry="5" fill="#8a5a3b"/>';
+    s += ink('M22 84 A58 17 0 1 0 138 84 A58 17 0 1 0 22 84 Z');
     if (state === 'ready') s += '<g class="sfa-bob"><path d="M62 80 q10 -9 20 0 q-10 9 -20 0 z" fill="#f08a4b"/><path d="M82 80 l8 -5 v10 z" fill="#f08a4b"/><circle cx="67" cy="78.5" r="1.3" fill="#320f2c"/></g><g class="sfa-bob" style="animation-delay:0.6s"><path d="M92 86 q7 -6 14 0 q-7 6 -14 0 z" fill="#f4b860"/><path d="M106 86 l6 -4 v8 z" fill="#f4b860"/></g>';
     if (state === 'growing') s += '<circle class="sfa-tw" cx="72" cy="80" r="1.6" fill="#ffffff"/><circle class="sfa-tw" style="animation-delay:0.7s" cx="90" cy="84" r="1.2" fill="#ffffff"/>';
     return s;
@@ -85,7 +103,8 @@ var SFVArt = (function () {
         '<polygon points="' + (x - 8) + ',46 ' + (x - 7) + ',36 ' + (x - 1) + ',42" fill="' + fur + '"/><polygon points="' + (x + 8) + ',46 ' + (x + 7) + ',36 ' + (x + 1) + ',42" fill="' + fur + '"/>' +
         '<polygon points="' + (x - 6.5) + ',44 ' + (x - 6) + ',39 ' + (x - 3) + ',42" fill="' + ear + '"/><polygon points="' + (x + 6.5) + ',44 ' + (x + 6) + ',39 ' + (x + 3) + ',42" fill="' + ear + '"/>' +
         '<circle cx="' + (x - 3.4) + '" cy="48" r="1.4" fill="#320f2c"/><circle cx="' + (x + 3.4) + '" cy="48" r="1.4" fill="#320f2c"/><path d="M' + (x - 1.5) + ' 52 l1.5 1.2 l1.5 -1.2" stroke="#320f2c" stroke-width="0.8" fill="none"/>' +
-        '<path d="M' + (x + 10) + ' 66 q10 4 8 14" stroke="' + fur + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>' + (extra || '') + '</g>';
+        '<path class="sfa-tail" style="transform-origin:' + (x + 10) + 'px 66px" d="M' + (x + 10) + ' 66 q10 4 8 14" stroke="' + fur + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>' + (extra || '') +
+        '<path d="M' + (x - 11) + ' 62 a11 9 0 0 0 22 0 M' + (x - 8) + ' 46 l1 -10 l6 6 M' + (x + 8) + ' 46 l-1 -10 l-6 6" fill="none" stroke="' + INK + '" stroke-opacity="0.6" stroke-width="0.8"/></g>';
     }
     s += cat(40, '#8d9aae', '#c7cfdb');
     s += cat(80, '#d79a55', '#f2c49b', '<circle cx="74" cy="60" r="2" fill="#8a5a2b"/><circle cx="84" cy="63" r="2.2" fill="#8a5a2b"/><circle cx="79" cy="66" r="1.6" fill="#8a5a2b"/>');
@@ -140,13 +159,15 @@ var SFVArt = (function () {
     }
     if (kind === 'wall') return frame(theme, wallCats());
     if (kind === 'green') {
-      s = '<path d="M14 40 Q80 62 146 40" stroke="#8a6a4f" stroke-width="1" fill="none"/>';
-      var cols = ['#e5654e', '#f2b544', '#3f8f8a', '#f08aa0', '#7b62c9', '#e5654e', '#f2b544', '#3f8f8a', '#f08aa0'];
-      for (var b = 0; b < 9; b++) { var bx = 20 + b * 15, by = 40 + Math.sin((b / 8) * Math.PI) * 11; s += '<path class="sfa-swing" style="transform-origin:' + bx + 'px ' + by + 'px;animation-delay:' + (b * 0.15) + 's" d="M' + (bx - 5) + ' ' + by + ' h10 l-5 9 z" fill="' + cols[b] + '"/>'; }
-      s += shadow(80, 94, 34) + '<rect x="56" y="70" width="48" height="22" rx="3" fill="#ffffff"/><rect x="56" y="70" width="48" height="6" fill="#6b2760"/>';
-      var ic = ['#5f9450', '#f08a4b', '#b79ad0', '#3f7aa6', '#f08aa0', '#d4af55'];
-      for (var g = 0; g < 6; g++) s += '<circle class="sfa-bob" style="animation-delay:' + (g * 0.25) + 's" cx="' + (63 + (g % 3) * 17) + '" cy="' + (81 + Math.floor(g / 3) * 7) + '" r="3" fill="' + ic[g] + '"/>';
-      s += bush(26, 88, 9) + bush(138, 88, 9, '#86b24a');
+      s = shadow(66, 92, 40) +
+        '<path d="M34 90 V60 L66 40 L98 60 V90 Z" fill="#dff0f2" opacity="0.92"/><path d="M66 40 L98 60 V90 H66 Z" fill="#c4e2e7" opacity="0.9"/>' +
+        '<path d="M40 64 L60 52 M44 74 L72 54 M52 86 L88 60 M74 88 L96 72" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>' +
+        '<g class="sfa-sway" style="transform-origin:50px 90px"><path d="M46 90 V74" stroke="#5f9450" stroke-width="1.6"/><circle cx="46" cy="72" r="3.6" fill="#f08aa0"/></g><g class="sfa-sway" style="animation-delay:0.6s;transform-origin:58px 90px"><path d="M58 90 V70" stroke="#5f9450" stroke-width="1.6"/><circle cx="58" cy="68" r="3.6" fill="#b79ad0"/></g><g class="sfa-sway" style="animation-delay:1.2s;transform-origin:80px 90px"><path d="M80 90 V72" stroke="#5f9450" stroke-width="1.6"/><circle cx="80" cy="70" r="3.4" fill="#f4b860"/></g>' +
+        ink('M34 90 V60 L66 40 L98 60 V90 Z M66 40 V90 M34 74 H98 M50 50 V90 M82 50 V90') +
+        '<rect x="104" y="80" width="40" height="12" rx="2" fill="#9a7457"/>' + ink('M104 80 h40 v12 h-40 Z') +
+        [110, 120, 130, 140].map(function (x, k) { return '<g class="sfa-sway" style="animation-delay:' + (k * 0.3) + 's;transform-origin:' + x + 'px 80px"><path d="M' + x + ' 80 v-9" stroke="#5f9450" stroke-width="1.4"/><circle cx="' + x + '" cy="70" r="2.8" fill="' + ['#e5654e', '#f08aa0', '#b79ad0', '#f2b544'][k] + '"/></g>'; }).join('') +
+        '<g class="sfa-bob"><path d="M14 84 h14 l-2 10 h-10 z" fill="#6f87b0"/><path d="M28 86 l8 -6" stroke="#6f87b0" stroke-width="2.4" stroke-linecap="round"/><path d="M16 84 q5 -8 10 0" stroke="#6f87b0" stroke-width="1.6" fill="none"/>' + ink('M14 84 h14 l-2 10 h-10 z', 0.8) + '</g>' +
+        '<g class="sfa-flutter"><path d="M120 50 q-5 -5 -7 0 q2 5 7 0 z M120 50 q5 -5 7 0 q-2 5 -7 0 z" fill="#f4a7c0" stroke="#4a3528" stroke-width="0.6"/></g>';
       return frame(theme, s);
     }
     if (kind === 'third') {
@@ -169,6 +190,13 @@ var SFVArt = (function () {
     else if (k === 'supper') s = '<ellipse cx="20" cy="32" rx="16" ry="3.4" fill="#dfe5e9"/><path d="M6 31 a14 14 0 0 1 28 0 z" fill="#c9a3bf"/><path d="M10 27 a10 10 0 0 1 8 -8" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.6" fill="none"/><circle cx="20" cy="16" r="2.4" fill="#6b2760"/><rect x="5" y="30.5" width="30" height="2" rx="1" fill="#6b2760"/>';
     else if (k === 'yarn') s = '<circle cx="19" cy="20" r="13" fill="#f08aa0"/><path d="M8 14 q11 4 22 -2 M7 21 q12 5 24 -1 M10 28 q10 3 19 -3 M15 8 q-4 10 2 24" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.3" fill="none"/><path d="M30 27 q6 6 2 10" stroke="#f08aa0" stroke-width="1.6" fill="none"/>';
     else if (k === 'crown') s = '<path d="M6 30 L8 12 L15 21 L20 9 L25 21 L32 12 L34 30 Z" fill="#e3b84f"/><rect x="6" y="29" width="28" height="5" rx="1" fill="#c9962e"/><circle cx="20" cy="9" r="2.2" fill="#e3b84f"/><circle cx="20" cy="24" r="2.4" fill="#7b62c9"/><circle cx="12" cy="25" r="1.6" fill="#e5654e"/><circle cx="28" cy="25" r="1.6" fill="#3f8f8a"/>';
+    else if (k === 'seed') s = '<path d="M9 9 H31 L29 35 H11 Z" fill="#f2e2c4"/><path d="M9 9 H31 L30.4 16 H9.6 Z" fill="#d9a45f"/><circle cx="20" cy="25" r="5" fill="#7fb06c"/><path d="M20 30 V22 M20 25 q-4 -2 -3 -5 M20 24 q4 -3 4 -6" stroke="#4f7a3e" stroke-width="1.2" fill="none"/><path d="M9 9 H31 L29 35 H11 Z M9.6 16 H30.4" fill="none" stroke="#4a3528" stroke-width="1" stroke-opacity="0.85" stroke-linejoin="round"/>';
+    else if (k === 'sprout') s = '<path d="M11 26 H29 L27 36 H13 Z" fill="#c07a55"/><rect x="9.6" y="24" width="20.8" height="4" rx="1.2" fill="#d68f69"/><path d="M20 24 V12" stroke="#4f7a3e" stroke-width="1.8"/><path d="M20 17 q-9 -1 -9 -8 q8 0 9 8 z" fill="#86b24a"/><path d="M20 14 q8 -2 9 -8 q-8 0 -9 8 z" fill="#a6cc63"/><path d="M11 26 H29 L27 36 H13 Z M20 17 q-9 -1 -9 -8 q8 0 9 8 z M20 14 q8 -2 9 -8 q-8 0 -9 8 z" fill="none" stroke="#4a3528" stroke-width="0.9" stroke-opacity="0.85"/>';
+    else if (k === 'bunch') s = '<path d="M20 36 L14 14 M20 36 L20 10 M20 36 L26 14" stroke="#4f7a3e" stroke-width="1.6"/><ellipse cx="13" cy="20" rx="5" ry="3" fill="#5f9450" transform="rotate(-40 13 20)"/><ellipse cx="27" cy="20" rx="5" ry="3" fill="#7fb06c" transform="rotate(40 27 20)"/><circle cx="14" cy="12" r="4" fill="#b79ad0"/><circle cx="20" cy="8" r="4.4" fill="#c9b0e0"/><circle cx="26" cy="12" r="4" fill="#b79ad0"/><path d="M15 30 H25 L23 34 H17 Z" fill="#e5654e"/><path d="M15 30 H25 L23 34 H17 Z" fill="none" stroke="#4a3528" stroke-width="0.9"/><circle cx="20" cy="8" r="4.4" fill="none" stroke="#4a3528" stroke-width="0.7" stroke-opacity="0.7"/>';
+    else if (k === 'basket') s = '<path d="M7 18 H33 L30 34 H10 Z" fill="#c79a6b"/><path d="M7 18 H33 L32.4 21 H7.6 Z" fill="#a77d58"/><path d="M11 22 L13 33 M16 22 L17 33 M20 22 V33 M24 22 L23 33 M29 22 L27 33" stroke="#8a6a4f" stroke-width="1"/><path d="M11 18 Q20 2 29 18" stroke="#8a6a4f" stroke-width="2" fill="none"/><ellipse cx="15" cy="16" rx="5" ry="3.4" fill="#b79ad0"/><circle cx="24" cy="15" r="4.4" fill="#f08aa0"/><path d="M7 18 H33 L30 34 H10 Z" fill="none" stroke="#4a3528" stroke-width="1" stroke-linejoin="round"/>';
+    else if (k === 'tiddler') s = '<path d="M12 21 q8 -8 16 0 q-8 8 -16 0 z" fill="#f4b860"/><path d="M27.4 21 l6 -5 v10 z" fill="#f4b860"/><circle cx="16" cy="20" r="1.2" fill="#320f2c"/><path d="M12 21 q8 -8 16 0 q-8 8 -16 0 z" fill="none" stroke="#4a3528" stroke-width="0.9"/><circle class="sfa-tw" cx="9" cy="13" r="1.4" fill="#9cc5e0"/><circle class="sfa-tw" cx="31" cy="11" r="1" fill="#9cc5e0"/>';
+    else if (k === 'minnow') s = '<path d="M8 21 q11 -11 22 0 q-11 11 -22 0 z" fill="#9cc5e0"/><path d="M29 21 l7 -6 v12 z" fill="#9cc5e0"/><path d="M14 16 q4 5 0 10" stroke="#3f7aa6" stroke-width="1" fill="none"/><circle cx="12" cy="20" r="1.4" fill="#320f2c"/><path d="M8 21 q11 -11 22 0 q-11 11 -22 0 z M29 21 l7 -6 v12 z" fill="none" stroke="#4a3528" stroke-width="0.9"/>';
+    else if (k === 'banquet') s = '<ellipse cx="20" cy="33" rx="17" ry="3.6" fill="#dfe5e9"/><path d="M5 32 a15 15 0 0 1 30 0 z" fill="#6b2760"/><path d="M9 27 a11 11 0 0 1 9 -9" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.6" fill="none"/><g transform="translate(11 1) scale(0.45)"><path d="M6 30 L8 12 L15 21 L20 9 L25 21 L32 12 L34 30 Z" fill="#e3b84f"/><rect x="6" y="29" width="28" height="5" rx="1" fill="#c9962e"/></g><path d="M5 32 a15 15 0 0 1 30 0 z" fill="none" stroke="#4a3528" stroke-width="1"/><rect x="4" y="31.4" width="32" height="2" rx="1" fill="#320f2c"/>';
     return '<svg viewBox="0 0 40 40" width="' + size + '" height="' + size + '" aria-hidden="true">' + s + '</svg>';
   }
 
@@ -188,6 +216,7 @@ var SFVArt = (function () {
       '<g' + earTilt2 + '><polygon points="86,44 90,14 66,32" fill="' + fur + '"/><polygon points="83,39 85,22 71,32" fill="#f4b4c0"/></g>' +
       '<ellipse cx="60" cy="104" rx="40" ry="22" fill="' + fur + '"/>' +
       '<path d="M22 78 q-6 -8 0 -14 q-4 -10 6 -14 q0 -12 14 -12 q6 -10 18 -6 q12 -4 18 6 q14 0 14 12 q10 4 6 14 q6 6 0 14 q-2 12 -14 14 q-8 10 -24 8 q-16 2 -24 -8 q-12 -2 -14 -14 z" fill="' + fur2 + '"/>' +
+      '<path d="M22 78 q-6 -8 0 -14 q-4 -10 6 -14 q0 -12 14 -12 q6 -10 18 -6 q12 -4 18 6 q14 0 14 12 q10 4 6 14 q6 6 0 14 q-2 12 -14 14 q-8 10 -24 8 q-16 2 -24 -8 q-12 -2 -14 -14 z" fill="none" stroke="#7a3f14" stroke-opacity="0.55" stroke-width="1.2"/>' +
       '<path d="M50 36 l3 8 M60 33 v9 M70 36 l-3 8" stroke="' + stripe + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<ellipse cx="60" cy="72" rx="16" ry="11" fill="' + cream + '"/>' +
       '<path d="M38 82 q6 10 22 10 q16 0 22 -10 q-6 16 -22 16 q-16 0 -22 -16 z" fill="' + cream + '"/>' + eyes +

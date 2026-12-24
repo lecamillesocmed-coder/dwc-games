@@ -6,6 +6,12 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['v', 'level', 'coins'])"
       }
+    },
+    "credits": {
+      "$ekey": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase().replace('.', ',') === $ekey",
+        ".write": false
+      }
     }
   }
 }

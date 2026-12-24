@@ -1,4 +1,4 @@
-/* VERSION: Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) */
+/* VERSION: Little Pawsworth v2.1 - 25 Dec 2026 00:42 (Kuala Lumpur, UTC+8) */
 /* Optional sign-in and cloud save for Little Pawsworth (Firebase Authentication + Realtime Database).
    Playing never needs an account. Signing in copies the village to the player's account so it follows them to any device. */
 var SFV_CLOUD = (function () {
@@ -78,6 +78,14 @@ var SFV_CLOUD = (function () {
     }
   }
 
+  var creditRef = null;
+  function ekey(email) { return String(email || '').toLowerCase().split('.').join(','); }
+  function watchCredits() {
+    if (creditRef) { creditRef.off(); creditRef = null; }
+    if (!api.user || !api.user.email || !game || !game.credit) return;
+    creditRef = db.ref('credits/' + ekey(api.user.email));
+    creditRef.on('child_added', function (snap) { game.credit(snap.key, snap.val()); });
+  }
   function sync() {
     if (!api.user || !game) return;
     ref().once('value').then(function (snap) {
@@ -89,6 +97,7 @@ var SFV_CLOUD = (function () {
         push(local, true);
         if (cloud) setMsg('Your village on this device was further along, so it is now the one saved to your account.');
       }
+      watchCredits();
     }).catch(function () { setMsg('We could not reach your saved village just now. Playing on this device.'); });
   }
   auth.onAuthStateChanged(function (u) {
@@ -96,6 +105,8 @@ var SFV_CLOUD = (function () {
     msg = '';
     render();
     sync();
+    if (!u && creditRef) { creditRef.off(); creditRef = null; }
+    if (game && game.refresh) game.refresh();
   });
 
   function push(state, now) {
