@@ -1,6 +1,6 @@
 # Little Pawsworth - project notes
 
-VERSION: Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8)
+VERSION: Little Pawsworth v2.0 - 25 Dec 2026 00:16 (Kuala Lumpur, UTC+8)
 
 Live at https://games.dwcmagazine.com (GitHub Pages, custom subdomain). Optional sign-in and cloud saves use Firebase project `dwc-games` (to be created).
 Game created by and copyright Michael Joseph Devlin. Trademark pending.
@@ -11,21 +11,22 @@ Newest updates go on top. Every file carries a VERSION line. Before uploading, c
 
 | File | VERSION |
 |---|---|
-| index.html | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| css/game.css | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/engine.js (card game rules) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/art.js (all drawings) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/badge.js (Royal Food Taster badge) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/events.js (seasonal events and his lines) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/match.js (Match the Village) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/cards.js (card game screen) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/cloud.js (sign-in and cloud save) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
-| js/village.js (the village game) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| index.html | Little Pawsworth v2.0 - 25 Dec 2026 00:16 (Kuala Lumpur, UTC+8) |
+| game.css | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| engine.js (card game rules) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| art.js (all drawings) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| badge.js (Royal Food Taster badge) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| events.js (seasonal events and his lines) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| match.js (Match the Village) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| cards.js (card game screen) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| cloud.js (sign-in and cloud save) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
+| village.js (the village game) | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
 | database.rules.json | Little Pawsworth v2.0 - 24 Dec 2026 23:58 (Kuala Lumpur, UTC+8) |
 | CNAME | games.dwcmagazine.com |
 
 ## Build state
 
+- v2.0.1: all files sit at the top level of the repo (no css/ or js/ folders); index.html updated to match.
 - v2.0: moved from the Shopify page to GitHub Pages; optional sign-in (Google or emailed link) with cloud save; New Year 2027 event "His New Year Resolutions" (26 Dec 2026 to 7 Jan 2027).
 - Preview an event before it starts: https://games.dwcmagazine.com/?preview=ny2027
 - Royal Food Taster unlock link (wet food delivery email): https://games.dwcmagazine.com/#fed
